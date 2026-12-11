@@ -1,0 +1,103 @@
+# CI (TeamProjectBase 템플릿 모의 적용, 2026-12-11)
+# CLAUDE.md 4장 "검증"에 적힌 명령을 PR마다 자동으로 돌린다. 새 규칙을 만들지 않고 이미 있는 검증만 옮겼다.
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main, develop]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  api:
+    name: 서버 시험 (pytest + PostgreSQL)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: shuttlebus_test
+        ports: ["55432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres -d shuttlebus_test"
+          --health-interval 3s --health-timeout 3s --health-retries 20
+    defaults: { run: { working-directory: api } }
+    env:
+      PYTHONUTF8: "1"
+      TEST_DATABASE_URL: postgresql+psycopg://postgres:postgres@localhost:55432/shuttlebus_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13", cache: pip, cache-dependency-path: api/requirements-dev.txt }
+      - run: pip install -r requirements-dev.txt
+      - run: python -m pytest
+
+  schema:
+    name: 스키마 SQL + ERD 자동 생성
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: api } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13", cache: pip, cache-dependency-path: api/requirements.txt }
+      - run: pip install -r requirements.txt
+      - name: 마이그레이션 → SQL (DB 없이)
+        env: { DATABASE_URL: "postgresql+psycopg://ci@localhost/ci" }
+        run: alembic upgrade head --sql > /tmp/schema.sql
+      - name: SQL → ERD (Mermaid)
+        run: |
+          mkdir -p /tmp/erd
+          python ../scripts/erd/schema_to_erd.py /tmp/schema.sql > /tmp/erd/erd.mmd
+          cp /tmp/schema.sql /tmp/erd/
+          echo "표 $(grep -c ' {$' /tmp/erd/erd.mmd)개, 관계 $(grep -c '||--o{' /tmp/erd/erd.mmd)개"
+          if grep -q '%% 경고' /tmp/erd/erd.mmd; then grep '%% 경고' /tmp/erd/erd.mmd; fi
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: ERD 그림 (SVG)
+        run: |
+          npm i -g @mermaid-js/mermaid-cli
+          echo '{"args":["--no-sandbox"]}' > /tmp/p.json
+          mmdc -p /tmp/p.json -i /tmp/erd/erd.mmd -o /tmp/erd/erd.svg
+      - uses: actions/upload-artifact@v4
+        with: { name: erd, path: /tmp/erd/ }
+
+  web:
+    name: 화면 (typecheck, lint, test)
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: web } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: web/package-lock.json }
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+
+  board:
+    name: 관리판 (work.py check + 시험)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - run: python scripts/board/work.py check
+      - run: python -m unittest discover -s tests
+        working-directory: scripts/board
+
+  secrets:
+    name: 비밀 키 검사
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - run: docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:latest detect --source /repo --no-banner --redact
+      - name: .env 파일이 커밋되지 않았는지
+        run: |
+          bad=$(git ls-files | grep -E '(^|/)\.env($|\.)' | grep -v '\.env\.example$' || true)
+          [ -z "$bad" ] || { echo "커밋된 .env: $bad"; exit 1; }
