@@ -3552,10 +3552,10 @@
       "stage": "operations",
       "source": "md/monitoring.md",
       "body": "md/monitoring.md 5장 3단계. 설계 문서 변경이라 승인 후 진행",
-      "status": "blocked",
+      "status": "review",
       "agent": "klaod-tech_CL",
-      "result": "근거 문서 연결",
-      "updated": "2026-12-20T03:53:42.769874+00:00",
+      "result": "14 4·5·7·9장 반영, FR-IN-16·17 추가와 시험 이름 연결, monitoring.md는 경위로",
+      "updated": "2026-12-20T04:13:33.956695+00:00",
       "log": [
         {
           "at": "2026-12-20T03:47:16.240065+00:00",
@@ -3574,6 +3574,18 @@
           "by": "klaod-tech_CL",
           "kind": "ai",
           "text": "근거 문서 연결"
+        },
+        {
+          "at": "2026-12-20T04:13:33.778834+00:00",
+          "by": "klaod-tech_CL",
+          "kind": "ai",
+          "text": "사용자 승인(2026-12-20)"
+        },
+        {
+          "at": "2026-12-20T04:13:33.956695+00:00",
+          "by": "klaod-tech_CL",
+          "kind": "ai",
+          "text": "14 4·5·7·9장 반영, FR-IN-16·17 추가와 시험 이름 연결, monitoring.md는 경위로"
         }
       ],
       "priority": 2,
@@ -3585,7 +3597,7 @@
       "number": "SB-0110",
       "order": 1100,
       "priorityNote": "",
-      "evidence": "",
+      "evidence": "FR ID 중복 0·FR-IN 1~17 연속, md 상대 링크 깨짐 0, pytest 243 passed(test_fr_in_16·17 포함)",
       "performedBy": ""
     },
     {
@@ -3644,10 +3656,10 @@
       "stage": "operations",
       "source": "md/monitoring.md",
       "body": "config.py: realtime_input_window_seconds 등은 None이면 02의 보수적 처리를 따르지만, 환경변수를 비우면 시험값이 된다(env_ignore_empty, 2026-12-20). 이전에는 빈 값에서 기동 실패라 None을 고를 방법이 원래 없었다. 'none' 같은 표기를 정할지 결정 필요",
-      "status": "planned",
+      "status": "review",
       "agent": "klaod-tech_CL",
-      "result": "근거 문서 연결",
-      "updated": "2026-12-20T03:53:42.602474+00:00",
+      "result": "env_parse_none_str='none'. 01 7장·.env.example 반영",
+      "updated": "2026-12-20T04:13:34.304980+00:00",
       "log": [
         {
           "at": "2026-12-20T03:53:32.349184+00:00",
@@ -3660,6 +3672,18 @@
           "by": "klaod-tech_CL",
           "kind": "ai",
           "text": "근거 문서 연결"
+        },
+        {
+          "at": "2026-12-20T04:13:34.129270+00:00",
+          "by": "klaod-tech_CL",
+          "kind": "ai",
+          "text": "사용자 선택: A안(none 표기)"
+        },
+        {
+          "at": "2026-12-20T04:13:34.304980+00:00",
+          "by": "klaod-tech_CL",
+          "kind": "ai",
+          "text": "env_parse_none_str='none'. 01 7장·.env.example 반영"
         }
       ],
       "priority": 3,
@@ -3669,7 +3693,7 @@
       "number": "SB-0112",
       "order": 1120,
       "priorityNote": "",
-      "evidence": "",
+      "evidence": "test_none_word_selects_conservative_processing 추가(none→None, 빈 값→시험값, None 못 받는 설정은 기동 실패). pytest 243 passed",
       "performedBy": ""
     },
     {
@@ -3679,10 +3703,10 @@
       "stage": "operations",
       "source": "md/ci.md",
       "body": "CLAUDE.md 4장 검증 명령을 GitHub Actions로 PR마다 돌린다. 2026-12-11 모의 적용(PR #1) 구성을 그대로 develop에 넣는다.",
-      "status": "review",
+      "status": "completed",
       "agent": "klaod-tech_CL",
-      "result": "PR CI 초록 확인 후 완료",
-      "updated": "2026-12-20T04:07:42.459765+00:00",
+      "result": "PR #4 CI 다섯 작업 초록",
+      "updated": "2026-12-20T04:13:34.490300+00:00",
       "log": [
         {
           "at": "2026-12-20T04:07:19.416183+00:00",
@@ -3701,6 +3725,12 @@
           "by": "klaod-tech_CL",
           "kind": "ai",
           "text": "PR CI 초록 확인 후 완료"
+        },
+        {
+          "at": "2026-12-20T04:13:34.490300+00:00",
+          "by": "klaod-tech_CL",
+          "kind": "ai",
+          "text": "PR #4 CI 다섯 작업 초록"
         }
       ],
       "priority": 2,
@@ -3709,7 +3739,7 @@
       "number": "SB-0113",
       "order": 1130,
       "priorityNote": "",
-      "evidence": "로컬: pytest 242 passed, 스키마→ERD 표32·관계59·경고0, web typecheck·lint·test 6 passed, work.py check PASS·관리판 unittest OK, .env 커밋 없음, actionlint 통과. gitleaks는 Docker 없어 미실행(CI에서 확인)",
+      "evidence": "PR #4(6079447) GitHub Actions: 서버 시험·스키마/ERD·화면·관리판·비밀 키(gitleaks) 모두 success",
       "performedBy": "",
       "ref": ""
     }

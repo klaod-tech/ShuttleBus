@@ -234,7 +234,7 @@
 
 미정 표시된 값은 **임의로 채우지 않는다.** 미설정 상태의 기본 동작은 소유 문서에 정의한 보수적 처리를 따른다.
 
-**여기에는 이름·용도·상태만 둔다. 실제 숫자는 소유 문서에만 있다.** 값을 양쪽에 적으면 한쪽만 고쳐져 어긋난다. 상태는 넷이다 — `확정` / `시험값`(쓰고 있으나 실측으로 교체 예정) / `실측 후 확정`(근거가 없어 아직 못 정함) / `미정`(값이 없어 기능이 보류됨).
+**여기에는 이름·용도·상태만 둔다. 실제 숫자는 소유 문서에만 있다.** 환경변수를 **비우면 '설정 안 함'**(기본값·시험값)이고, None을 받는 설정은 **`none`(소문자)**이라고 쓰면 None — 문서의 보수적 처리 — 이다 (2026-12-20, SB-0112). None을 받지 않는 설정에 `none`을 쓰면 기동이 실패한다. 값을 양쪽에 적으면 한쪽만 고쳐져 어긋난다. 상태는 넷이다 — `확정` / `시험값`(쓰고 있으나 실측으로 교체 예정) / `실측 후 확정`(근거가 없어 아직 못 정함) / `미정`(값이 없어 기능이 보류됨).
 
 | 이름 | 판단하는 것 | 상태 | 소유 문서 |
 |---|---|---|---|
@@ -245,19 +245,19 @@
 | `observation_grace_seconds` | 통과 기록이 오래됐는가 | 시험값 | `08` |
 | `auto_promote_enabled` | 통계 스냅샷을 자동 활성화할 것인가 | 최초 기본 참, 롤백 시 false·명시 재개 | `08`·`14` |
 | `arrived_freshness_seconds` | arrived를 추천해도 되는가 | 시험값 | `11` |
-| `realtime_input_window_seconds` | 실시간 입력인가 지연 보충인가 | 시험값 (비우면 역행을 `needs_review`) | `02` |
-| `clock_skew_tolerance_seconds` | 단말 시계를 믿을 수 있는가 | 시험값 (비우면 `needs_review`) | `02` |
-| `clock_check_valid_seconds` | 시계 확인 근거가 유효한 범위 | 시험값 (비우면 `needs_review`) | `02` |
-| `pending_input_retention_hours` | 지연 입력을 채택할 것인가 | 시험값 (비우면 `needs_review`) | `02` |
+| `realtime_input_window_seconds` | 실시간 입력인가 지연 보충인가 | 시험값 (`none`이면 역행을 `needs_review`) | `02` |
+| `clock_skew_tolerance_seconds` | 단말 시계를 믿을 수 있는가 | 시험값 (`none`이면 `needs_review`) | `02` |
+| `clock_check_valid_seconds` | 시계 확인 근거가 유효한 범위 | 시험값 (`none`이면 `needs_review`) | `02` |
+| `pending_input_retention_hours` | 지연 입력을 채택할 것인가 | 시험값 (`none`이면 `needs_review`) | `02` |
 | `idempotency_retention_days` | 요청 접수증을 언제까지 보관하는가 | 확정 7일 (2026-09-18) | `01` |
 | `outbox_poll_seconds` | outbox 전송 주기 | 시험값 0.3 (NFR-01 2초 안) | `12` |
 | `state_refresh_seconds` | 시간 경과 상태 확정 주기 | 30 — `refresh_after_seconds`와 맞춤 | `12` |
 | `realtime_workers` | 이 프로세스가 전송·만료·보충 작업을 돌리는가 | 기본 참, 시험은 거짓 | `14` |
-| `ALERT_DISCORD_WEBHOOK_URL` | 개발팀 장애 알림을 보낼 디스코드 웹훅 | 서버 전용 비밀값. 비우면 보내지 않음 | `monitoring` |
-| `alert_enabled` | 장애 알림을 보낼 것인가 | 기본 거짓 (로컬 개발) | `monitoring` |
-| `alert_min_interval_seconds` | 같은 오류 반복을 다시 알리기까지의 간격 | 시험값 3600 (2026-12-20) | `monitoring` |
-| `alert_timeout_seconds` | 알림 전송 제한 시간 | 시험값 3 (2026-12-20) | `monitoring` |
-| `alert_outbox_backlog_seconds` | 이보다 오래 안 보낸 outbox 항목을 적체로 알릴 것인가 | 시험값 60 (2026-12-20) | `monitoring` |
+| `ALERT_DISCORD_WEBHOOK_URL` | 개발팀 장애 알림을 보낼 디스코드 웹훅 | 서버 전용 비밀값. 비우면 보내지 않음 | `14` |
+| `alert_enabled` | 장애 알림을 보낼 것인가 | 기본 거짓 (로컬 개발) | `14` |
+| `alert_min_interval_seconds` | 같은 오류 반복을 다시 알리기까지의 간격 | 시험값 3600 (2026-12-20) | `14` |
+| `alert_timeout_seconds` | 알림 전송 제한 시간 | 시험값 3 (2026-12-20) | `14` |
+| `alert_outbox_backlog_seconds` | 이보다 오래 안 보낸 outbox 항목을 적체로 알릴 것인가 | 시험값 60 (2026-12-20) | `14` |
 | `cors_origins`, `socket_cors_origins` | 브라우저 출처 허용 목록. `*` 금지 | 배포 주소에 따라 | `14` |
 | `CORS_ORIGINS` | 브라우저 화면의 출처를 허용할지 | 배포 주소 확정 시 설정. 비우면 같은 출처만, `*`는 쓰지 않음 | `14` |
 | `SOCKET_CORS_ORIGINS` | Socket.IO 출처를 따로 둘지 | 비우면 `CORS_ORIGINS`를 따름 | `12` |
