@@ -41,7 +41,7 @@ def test_disabled_by_default_sends_nothing(monkeypatch):
     monkeypatch.setattr(alerts.alerter, "transport", lambda *args: box.append(args))
     monkeypatch.setattr(alerts.alerter, "runner", lambda work: work())
     alerts.alerter.reset()
-    assert settings.alert_enabled is False  # 로컬 개발 기본값
+    assert settings.alert_enabled is False  # 시험은 항상 꺼진 상태에서 시작한다 (conftest)
     alerts.server_started()
     alerts.job_failed("outbox 전송", RuntimeError("x"))
     assert box == []

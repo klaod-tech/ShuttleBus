@@ -41,6 +41,10 @@ def _no_background_workers():
     from app.config import settings
 
     settings.realtime_workers = False
+    # 개발자 .env에 ALERT_ENABLED=true가 있어도 시험이 팀 대화방으로 알림을 보내지 않게 한다.
+    # (2026-12-20 재현: 끄지 않으면 시험 한 번에 알림 270건) 알림 시험은 tests/test_alerts.py가 켜고 가짜로 받는다
+    settings.alert_enabled = False
+    settings.alert_discord_webhook_url = None
     yield
 
 
