@@ -138,7 +138,21 @@ def render(tables, rels, warnings) -> str:
     return "\n".join(out) + "\n"
 
 
+def render_json(tables, rels, warnings) -> str:
+    import json
+    return json.dumps({
+        "tables": [{"name": t, "columns": [
+            {"name": c, "type": ty, "key": ",".join(k for k, on in (("PK", c in pks), ("FK", c in fks)) if on)}
+            for c, ty in cols]} for t, (cols, pks, fks) in tables.items()],
+        "relations": [{"parent": p, "child": ch, "column": col} for p, ch, col in rels if p in tables],
+        "warnings": warnings,
+    }, ensure_ascii=False)
+
+
 if __name__ == "__main__":
-    path = sys.argv[1] if len(sys.argv) > 1 else "contracts/schema.sql"
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    path = args[0] if args else "contracts/schema.sql"
     with open(path, encoding="utf-8") as f:
-        sys.stdout.write(render(*parse(f.read())))
+        parsed = parse(f.read())
+    # --json: scripts/erd_layout.js(보고서용 배치 그림)가 읽는 형식
+    sys.stdout.write(render_json(*parsed) if "--json" in sys.argv else render(*parsed))

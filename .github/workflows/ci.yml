@@ -63,6 +63,11 @@ jobs:
           npm i -g @mermaid-js/mermaid-cli
           echo '{"args":["--no-sandbox"]}' > /tmp/p.json
           mmdc -p /tmp/p.json -i /tmp/erd/erd.mmd -o /tmp/erd/erd.svg
+      - name: ERD 그림 (세로형 배치, 보고서용)
+        run: |
+          npm ci --prefix ../scripts/erd --no-audit --no-fund
+          python ../scripts/erd/schema_to_erd.py /tmp/schema.sql --json > /tmp/erd/erd.json
+          node ../scripts/erd/erd_layout.js /tmp/erd/erd.json /tmp/erd/erd-layout.svg
       - uses: actions/upload-artifact@v4
         with: { name: erd, path: /tmp/erd/ }
 
