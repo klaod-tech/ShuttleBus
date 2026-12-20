@@ -4,7 +4,7 @@ from datetime import datetime, timedelta, timezone
 
 import pytest
 
-from sqlalchemy import func, select
+from sqlalchemy import select
 
 from app.models.reference import RoutePathPoint, RouteStop, RouteStopSegment, Stop, SurveyAnnotation, SurveyPathBuild, SurveyTrack, SurveyTrackPoint
 from app.seed import route_id, stop_id, version_id
