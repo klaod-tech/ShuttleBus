@@ -8,6 +8,10 @@ on:
   push:
     branches: [main, develop]
 
+# 공개 저장소다. 검사는 읽기만 하므로 GITHUB_TOKEN 권한을 읽기로 좁힌다
+permissions:
+  contents: read
+
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
