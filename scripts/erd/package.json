@@ -1,0 +1,6 @@
+{
+  "name": "shuttlebus-erd",
+  "private": true,
+  "description": "scripts/erd/erd_layout.js(세로형 ERD 그림)가 쓰는 의존성",
+  "dependencies": { "elkjs": "0.9.3" }
+}

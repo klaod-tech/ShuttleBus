@@ -36,6 +36,7 @@
 - 화면: `cd web; npm run typecheck`. 화면 구현은 외부 담당이며 `web/`은 **참고 구현**이다 — API 계약이 바뀌면 `web/lib/api.ts`의 타입만은 맞춘다.
 - 문서: 링크·FR ID 중복/공백·장 참조 검사 (`md/`의 FR 표는 파일 안에서 번호 순).
 - 관리판: `python scripts/board/work.py check` (카드의 단계·분야·근거 문서, 새 md의 `- 분야:`·`- 작업:` 줄). 관리판 코드를 고쳤으면 `cd scripts/board; python -m unittest discover -s tests`.
+- PR마다 `.github/workflows/ci.yml`이 위 검증(문서 검사 제외)과 비밀 키 검사를 다시 돌린다 (`md/ci.md`). CI는 확인을 한 번 더 할 뿐, 완료 근거는 직접 돌린 검증이다.
 
 ## 5. 자료 원칙
 

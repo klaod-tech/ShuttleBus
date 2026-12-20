@@ -16,6 +16,7 @@
 | outbox 적체 알림 (SB-0111) | 60초 넘게 안 보낸 항목이 있으면 1번, 해소되면 1번. 항목별 전송 실패는 작업 실패로 올라오지 않아 Redis 끊김도 이것으로 드러난다 |
 | **빈 `.env` 값에서 기동 실패** | `.env.example`을 복사해 `ACCESS_TOKEN_TTL_SECONDS=`처럼 빈 칸을 두면 API가 뜨지 않았다(감시 전부터). 빈 값을 '설정 안 함'으로 본다(`env_ignore_empty`). 환경변수로 None을 고르는 방법은 SB-0112 |
 | compose 전달 | `docker-compose.yml`이 API 환경변수를 하나씩 넘겨 `ALERT_*`가 컨테이너에 닿지 않던 것을 추가 |
+| **CI 정식 도입** (SB-0113) | PR마다 서버 시험·스키마/ERD·화면·관리판·비밀 키 검사. 12-11 모의 적용(PR #1)과 같은 구성. [CI](ci.md), CLAUDE.md 4장 한 줄 |
 | 나중에 | Prometheus + Grafana + 데드맨 스위치는 `14` 4단계(K8s) 또는 성능 원인을 모를 때. 외부 헬스체크 서비스는 제외 |
 | 변경 기록 | 최근 3회분 규칙대로 09-29 본문을 [보관 기록](CHANGELOG-ARCHIVE.md)으로 옮겼다 |
 
