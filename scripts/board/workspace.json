@@ -3671,7 +3671,48 @@
       "priorityNote": "",
       "evidence": "",
       "performedBy": ""
+    },
+    {
+      "id": "f809bd5b-49dc-4fff-b1e7-feb518b4e4ed",
+      "title": "CI — PR마다 자동 검증",
+      "category": "인프라",
+      "stage": "operations",
+      "source": "md/ci.md",
+      "body": "CLAUDE.md 4장 검증 명령을 GitHub Actions로 PR마다 돌린다. 2026-12-11 모의 적용(PR #1) 구성을 그대로 develop에 넣는다.",
+      "status": "review",
+      "agent": "klaod-tech_CL",
+      "result": "PR CI 초록 확인 후 완료",
+      "updated": "2026-12-20T04:07:42.459765+00:00",
+      "log": [
+        {
+          "at": "2026-12-20T04:07:19.416183+00:00",
+          "by": "klaod-tech_CL",
+          "kind": "ai",
+          "text": "작업 등록"
+        },
+        {
+          "at": "2026-12-20T04:07:42.300273+00:00",
+          "by": "klaod-tech_CL",
+          "kind": "ai",
+          "text": "PR #1 구성을 develop 위로 옮김"
+        },
+        {
+          "at": "2026-12-20T04:07:42.459765+00:00",
+          "by": "klaod-tech_CL",
+          "kind": "ai",
+          "text": "PR CI 초록 확인 후 완료"
+        }
+      ],
+      "priority": 2,
+      "size": 1,
+      "dependsOn": [],
+      "number": "SB-0113",
+      "order": 1130,
+      "priorityNote": "",
+      "evidence": "로컬: pytest 242 passed, 스키마→ERD 표32·관계59·경고0, web typecheck·lint·test 6 passed, work.py check PASS·관리판 unittest OK, .env 커밋 없음, actionlint 통과. gitleaks는 Docker 없어 미실행(CI에서 확인)",
+      "performedBy": "",
+      "ref": ""
     }
   ],
-  "nextNumber": 113
+  "nextNumber": 114
 }
