@@ -41,7 +41,7 @@ def test_disabled_by_default_sends_nothing(monkeypatch):
     monkeypatch.setattr(alerts.alerter, "transport", lambda *args: box.append(args))
     monkeypatch.setattr(alerts.alerter, "runner", lambda work: work())
     alerts.alerter.reset()
-    assert settings.alert_enabled is False  # 로컬 개발 기본값
+    assert settings.alert_enabled is False  # 시험은 항상 꺼진 상태에서 시작한다 (conftest)
     alerts.server_started()
     alerts.job_failed("outbox 전송", RuntimeError("x"))
     assert box == []
@@ -82,7 +82,7 @@ def test_start_and_stop_are_sent_on_change_only(sent):
     assert "서버 시작" in sent[0] and "서버 정상 종료" in sent[1]
 
 
-def test_db_down_once_then_recovery(sent):
+def test_fr_in_16_db_down_once_then_recovery(sent):
     exc = OperationalError("SELECT 1", {}, Exception("connection refused"))
     alerts.job_succeeded("outbox 전송")  # 처음부터 정상이면 회복 알림 없음
     for _ in range(3):
@@ -101,7 +101,7 @@ def test_transport_failure_does_not_raise(sent, monkeypatch):
     alerts.job_failed("회차 보충", RuntimeError("x"))  # 예외가 밖으로 나오지 않아야 한다
 
 
-def test_unhandled_500_sends_route_template_without_query_or_values(sent):
+def test_fr_in_17_unhandled_500_sends_route_template_without_query_or_values(sent):
     app = FastAPI()
     install_error_handlers(app)
 

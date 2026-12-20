@@ -51,6 +51,13 @@ services:
       # 개발팀 장애 알림 (md/monitoring.md). 루트 .env에 웹훅 주소와 ALERT_ENABLED=true를 둔다. 비우면 보내지 않는다
       ALERT_DISCORD_WEBHOOK_URL: ${ALERT_DISCORD_WEBHOOK_URL:-}
       ALERT_ENABLED: ${ALERT_ENABLED:-false}
+      # 'none'이면 시험값 대신 문서의 보수적 처리 (md/01 7장, SB-0112). 비우면 시험값.
+      # compose는 여기 적은 이름만 컨테이너에 넘기므로, .env에서 바꿀 수 있게 하려면 여기에도 있어야 한다
+      REALTIME_INPUT_WINDOW_SECONDS: ${REALTIME_INPUT_WINDOW_SECONDS:-}
+      CLOCK_SKEW_TOLERANCE_SECONDS: ${CLOCK_SKEW_TOLERANCE_SECONDS:-}
+      CLOCK_CHECK_VALID_SECONDS: ${CLOCK_CHECK_VALID_SECONDS:-}
+      PENDING_INPUT_RETENTION_HOURS: ${PENDING_INPUT_RETENTION_HOURS:-}
+      SESSION_REVIEW_GRACE_SECONDS: ${SESSION_REVIEW_GRACE_SECONDS:-}
     ports:
       - "8000:8000"
     depends_on:

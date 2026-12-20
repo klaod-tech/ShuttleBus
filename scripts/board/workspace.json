@@ -3499,10 +3499,10 @@
       "stage": "operations",
       "source": "md/monitoring.md",
       "body": "서버가 죽거나 기능이 고장났을 때 팀이 디스코드로 알 수 있게 한다. 승인 전에는 계획만 쓰고 멈춘다 (CLAUDE.md 2장).",
-      "status": "review",
+      "status": "completed",
       "agent": "klaod-tech_CL",
-      "result": "1·2단계 구현 완료. 3단계(14 반영)와 outbox 적체 알림은 새 카드",
-      "updated": "2026-12-20T03:47:16.134911+00:00",
+      "result": "리뷰 완료. 시험 중 실제 알림 발송 문제 수정(conftest)",
+      "updated": "2026-12-20T04:32:06.779280+00:00",
       "log": [
         {
           "at": "2026-12-20T03:30:26.031361+00:00",
@@ -3533,6 +3533,18 @@
           "by": "klaod-tech_CL",
           "kind": "ai",
           "text": "1·2단계 구현 완료. 3단계(14 반영)와 outbox 적체 알림은 새 카드"
+        },
+        {
+          "at": "2026-12-20T04:20:08.230238+00:00",
+          "by": "klaod-tech_CL",
+          "kind": "ai",
+          "text": "리뷰 1: 알림을 켠 .env로 pytest 시 실제 알림 270건 발송 재현 → conftest에서 끔, 재실행 0건·243 passed"
+        },
+        {
+          "at": "2026-12-20T04:32:06.779280+00:00",
+          "by": "klaod-tech_CL",
+          "kind": "ai",
+          "text": "리뷰 완료. 시험 중 실제 알림 발송 문제 수정(conftest)"
         }
       ],
       "priority": 2,
@@ -3541,7 +3553,7 @@
       "number": "SB-0109",
       "order": 1090,
       "priorityNote": "",
-      "evidence": "pytest 240 passed (test_alerts.py 11 추가). 로컬 PostgreSQL+가짜 웹훅으로 API 기동·DB 정지/재시작·종료 → 알림 4건(시작·끊김·회복·종료). actionlint uptime.yml 통과. GitHub 예약 실행·실제 디스코드 전송은 미실행",
+      "evidence": "pytest 243 passed. 알림 켠 상태로 pytest → 실제 전송 0건(수정 전 270건). 로컬 실행 알림 4건 확인. PR #5 CI 5개 success",
       "performedBy": "",
       "ref": ""
     },
@@ -3552,10 +3564,10 @@
       "stage": "operations",
       "source": "md/monitoring.md",
       "body": "md/monitoring.md 5장 3단계. 설계 문서 변경이라 승인 후 진행",
-      "status": "blocked",
+      "status": "completed",
       "agent": "klaod-tech_CL",
-      "result": "근거 문서 연결",
-      "updated": "2026-12-20T03:53:42.769874+00:00",
+      "result": "리뷰: 7장 '주기 작업 실패' 출처를 realtime/server.py 루프로 정정. 4장 표 위치 확인",
+      "updated": "2026-12-20T04:32:07.121471+00:00",
       "log": [
         {
           "at": "2026-12-20T03:47:16.240065+00:00",
@@ -3574,6 +3586,24 @@
           "by": "klaod-tech_CL",
           "kind": "ai",
           "text": "근거 문서 연결"
+        },
+        {
+          "at": "2026-12-20T04:13:33.778834+00:00",
+          "by": "klaod-tech_CL",
+          "kind": "ai",
+          "text": "사용자 승인(2026-12-20)"
+        },
+        {
+          "at": "2026-12-20T04:13:33.956695+00:00",
+          "by": "klaod-tech_CL",
+          "kind": "ai",
+          "text": "14 4·5·7·9장 반영, FR-IN-16·17 추가와 시험 이름 연결, monitoring.md는 경위로"
+        },
+        {
+          "at": "2026-12-20T04:32:07.121471+00:00",
+          "by": "klaod-tech_CL",
+          "kind": "ai",
+          "text": "리뷰: 7장 '주기 작업 실패' 출처를 realtime/server.py 루프로 정정. 4장 표 위치 확인"
         }
       ],
       "priority": 2,
@@ -3585,7 +3615,7 @@
       "number": "SB-0110",
       "order": 1100,
       "priorityNote": "",
-      "evidence": "",
+      "evidence": "FR-IN 1~17 연속·중복 0, 링크 깨짐 0, test_fr_in_16·17 통과(243 passed)",
       "performedBy": ""
     },
     {
@@ -3595,10 +3625,10 @@
       "stage": "operations",
       "source": "md/monitoring.md",
       "body": "md/monitoring.md 4장 outbox.backlog. 전송 실패는 job.failed로 잡히지만 진행 없이 쌓이는 경우는 못 잡는다. 기준 시간은 설정값으로",
-      "status": "review",
+      "status": "completed",
       "agent": "klaod-tech_CL",
-      "result": "구현: check_outbox_backlog + 60초 확인 루프(알림 켜짐일 때만), alert_outbox_backlog_seconds 60",
-      "updated": "2026-12-20T03:53:43.093432+00:00",
+      "result": "리뷰: 영구 실패 항목은 적체로 1번만 알림, DB 끊김 시 작업 실패로 DB 끊김 알림, 해소 시 1번. 수정할 것 없음",
+      "updated": "2026-12-20T04:32:06.950266+00:00",
       "log": [
         {
           "at": "2026-12-20T03:47:16.350383+00:00",
@@ -3623,6 +3653,12 @@
           "by": "klaod-tech_CL",
           "kind": "ai",
           "text": "구현: check_outbox_backlog + 60초 확인 루프(알림 켜짐일 때만), alert_outbox_backlog_seconds 60"
+        },
+        {
+          "at": "2026-12-20T04:32:06.950266+00:00",
+          "by": "klaod-tech_CL",
+          "kind": "ai",
+          "text": "리뷰: 영구 실패 항목은 적체로 1번만 알림, DB 끊김 시 작업 실패로 DB 끊김 알림, 해소 시 1번. 수정할 것 없음"
         }
       ],
       "priority": 3,
@@ -3634,7 +3670,7 @@
       "number": "SB-0111",
       "order": 1110,
       "priorityNote": "",
-      "evidence": "pytest 242 passed (test_outbox_backlog_alert_once_and_recovery 추가). ruff F/E9 통과",
+      "evidence": "test_outbox_backlog_alert_once_and_recovery 통과, pytest 243 passed, PR #5 CI success",
       "performedBy": ""
     },
     {
@@ -3644,10 +3680,10 @@
       "stage": "operations",
       "source": "md/monitoring.md",
       "body": "config.py: realtime_input_window_seconds 등은 None이면 02의 보수적 처리를 따르지만, 환경변수를 비우면 시험값이 된다(env_ignore_empty, 2026-12-20). 이전에는 빈 값에서 기동 실패라 None을 고를 방법이 원래 없었다. 'none' 같은 표기를 정할지 결정 필요",
-      "status": "planned",
+      "status": "completed",
       "agent": "klaod-tech_CL",
-      "result": "근거 문서 연결",
-      "updated": "2026-12-20T03:53:42.602474+00:00",
+      "result": "리뷰: Docker에서는 compose가 넘기는 이름만 닿아 none 대상 5개를 compose에 추가, 01 7장 규칙",
+      "updated": "2026-12-20T04:32:07.281729+00:00",
       "log": [
         {
           "at": "2026-12-20T03:53:32.349184+00:00",
@@ -3660,6 +3696,24 @@
           "by": "klaod-tech_CL",
           "kind": "ai",
           "text": "근거 문서 연결"
+        },
+        {
+          "at": "2026-12-20T04:13:34.129270+00:00",
+          "by": "klaod-tech_CL",
+          "kind": "ai",
+          "text": "사용자 선택: A안(none 표기)"
+        },
+        {
+          "at": "2026-12-20T04:13:34.304980+00:00",
+          "by": "klaod-tech_CL",
+          "kind": "ai",
+          "text": "env_parse_none_str='none'. 01 7장·.env.example 반영"
+        },
+        {
+          "at": "2026-12-20T04:32:07.281729+00:00",
+          "by": "klaod-tech_CL",
+          "kind": "ai",
+          "text": "리뷰: Docker에서는 compose가 넘기는 이름만 닿아 none 대상 5개를 compose에 추가, 01 7장 규칙"
         }
       ],
       "priority": 3,
@@ -3669,7 +3723,7 @@
       "number": "SB-0112",
       "order": 1120,
       "priorityNote": "",
-      "evidence": "",
+      "evidence": "5개 설정 각각 none→None 확인, compose YAML 파싱(api env 12개), pytest 243 passed",
       "performedBy": ""
     },
     {
@@ -3679,10 +3733,10 @@
       "stage": "operations",
       "source": "md/ci.md",
       "body": "CLAUDE.md 4장 검증 명령을 GitHub Actions로 PR마다 돌린다. 2026-12-11 모의 적용(PR #1) 구성을 그대로 develop에 넣는다.",
-      "status": "review",
+      "status": "completed",
       "agent": "klaod-tech_CL",
-      "result": "PR CI 초록 확인 후 완료",
-      "updated": "2026-12-20T04:07:42.459765+00:00",
+      "result": "리뷰: GITHUB_TOKEN 권한을 contents: read로 좁힘(공개 저장소). gitleaks 이미지 latest 고정 안 됨 — 필요 시 버전 고정",
+      "updated": "2026-12-20T04:32:07.438163+00:00",
       "log": [
         {
           "at": "2026-12-20T04:07:19.416183+00:00",
@@ -3701,6 +3755,18 @@
           "by": "klaod-tech_CL",
           "kind": "ai",
           "text": "PR CI 초록 확인 후 완료"
+        },
+        {
+          "at": "2026-12-20T04:13:34.490300+00:00",
+          "by": "klaod-tech_CL",
+          "kind": "ai",
+          "text": "PR #4 CI 다섯 작업 초록"
+        },
+        {
+          "at": "2026-12-20T04:32:07.438163+00:00",
+          "by": "klaod-tech_CL",
+          "kind": "ai",
+          "text": "리뷰: GITHUB_TOKEN 권한을 contents: read로 좁힘(공개 저장소). gitleaks 이미지 latest 고정 안 됨 — 필요 시 버전 고정"
         }
       ],
       "priority": 2,
@@ -3709,7 +3775,7 @@
       "number": "SB-0113",
       "order": 1130,
       "priorityNote": "",
-      "evidence": "로컬: pytest 242 passed, 스키마→ERD 표32·관계59·경고0, web typecheck·lint·test 6 passed, work.py check PASS·관리판 unittest OK, .env 커밋 없음, actionlint 통과. gitleaks는 Docker 없어 미실행(CI에서 확인)",
+      "evidence": "PR #4(6079447) GitHub Actions: 서버 시험·스키마/ERD·화면·관리판·비밀 키(gitleaks) 모두 success",
       "performedBy": "",
       "ref": ""
     }

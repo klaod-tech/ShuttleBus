@@ -20,6 +20,7 @@ TeamProjectBase 템플릿을 ShuttleBus에 모의 적용한 PR #1(2026-12-11, �
 | 비밀 키 | gitleaks(커밋 기록 전체) + 커밋된 `.env` 검사 | `00` 비밀값 규칙, CLAUDE.md 5장 |
 
 - 실행 조건: 모든 PR, `main`·`develop`에 push.
+- 권한: `GITHUB_TOKEN`은 읽기만(`contents: read`). 공개 저장소라 검사 작업이 저장소를 바꿀 수 없게 했다 (2026-12-20 리뷰).
 - 서비스 감시(`uptime.yml`)는 별개다 — [서비스 감시와 알림](monitoring.md).
 
 ## 2. 한계
