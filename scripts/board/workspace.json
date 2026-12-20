@@ -3491,7 +3491,48 @@
       "priorityNote": "",
       "evidence": "사용자가 새로고침 후 작업판 스크롤이 튀지 않음을 확인(2026-09-30). node --check app.js 통과, 관리판 시험 26개 통과",
       "performedBy": ""
+    },
+    {
+      "id": "26fd5dd0-cece-4882-abcb-ef2b5d0874f3",
+      "title": "계획 — 서비스 감시와 알림 (기본 B, 필요 시 E)",
+      "category": "인프라",
+      "stage": "operations",
+      "source": "md/monitoring.md",
+      "body": "서버가 죽거나 기능이 고장났을 때 팀이 디스코드로 알 수 있게 한다. 승인 전에는 계획만 쓰고 멈춘다 (CLAUDE.md 2장).",
+      "status": "blocked",
+      "agent": "klaod-tech_CL",
+      "result": "세부 선택 확정: 팀 대화방 장애 알림 봇, 500은 새 종류 즉시·반복 1시간 묶음, 시작·종료 알림. 착수 승인 대기",
+      "updated": "2026-12-20T03:34:03.327167+00:00",
+      "log": [
+        {
+          "at": "2026-12-20T03:30:26.031361+00:00",
+          "by": "klaod-tech_CL",
+          "kind": "ai",
+          "text": "작업 등록"
+        },
+        {
+          "at": "2026-12-20T03:31:47.608936+00:00",
+          "by": "klaod-tech_CL",
+          "kind": "ai",
+          "text": "계획 md/monitoring.md 작성. CI 설정·새 설정값·14 변경이 있어 사용자 승인 대기 (CLAUDE.md 2장). 7장 질문 3개 답 필요"
+        },
+        {
+          "at": "2026-12-20T03:34:03.327167+00:00",
+          "by": "klaod-tech_CL",
+          "kind": "ai",
+          "text": "세부 선택 확정: 팀 대화방 장애 알림 봇, 500은 새 종류 즉시·반복 1시간 묶음, 시작·종료 알림. 착수 승인 대기"
+        }
+      ],
+      "priority": 2,
+      "size": 2,
+      "dependsOn": [],
+      "number": "SB-0109",
+      "order": 1090,
+      "priorityNote": "",
+      "evidence": "",
+      "performedBy": "",
+      "ref": ""
     }
   ],
-  "nextNumber": 109
+  "nextNumber": 110
 }
