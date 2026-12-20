@@ -65,7 +65,8 @@ jobs:
         run: bash scripts/smoke-test.sh "$URL"
 
       - name: 장애 알림 (정상 → 장애일 때만)
-        if: failure() && steps.prev.outputs.state == 'success'
+        # 설정 누락(UPTIME_URL 없음 등)으로 실패한 것은 서버 장애가 아니므로 헬스체크 단계가 실패했을 때만 알린다
+        if: failure() && steps.check.outcome == 'failure' && steps.prev.outputs.state == 'success'
         env:
           WEBHOOK: ${{ secrets.DISCORD_WEBHOOK_URL }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}

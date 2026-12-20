@@ -3550,12 +3550,12 @@
       "title": "14 5·7장에 장애 알림 채널·묶기 규칙 반영 (감시 3단계)",
       "category": "인프라",
       "stage": "operations",
-      "source": "",
+      "source": "md/monitoring.md",
       "body": "md/monitoring.md 5장 3단계. 설계 문서 변경이라 승인 후 진행",
       "status": "blocked",
       "agent": "klaod-tech_CL",
-      "result": "설계 문서(14) 변경 — 사용자 승인 대기 (CLAUDE.md 2장)",
-      "updated": "2026-12-20T03:47:22.536692+00:00",
+      "result": "근거 문서 연결",
+      "updated": "2026-12-20T03:53:42.769874+00:00",
       "log": [
         {
           "at": "2026-12-20T03:47:16.240065+00:00",
@@ -3568,6 +3568,12 @@
           "by": "klaod-tech_CL",
           "kind": "ai",
           "text": "설계 문서(14) 변경 — 사용자 승인 대기 (CLAUDE.md 2장)"
+        },
+        {
+          "at": "2026-12-20T03:53:42.769874+00:00",
+          "by": "klaod-tech_CL",
+          "kind": "ai",
+          "text": "근거 문서 연결"
         }
       ],
       "priority": 2,
@@ -3587,18 +3593,36 @@
       "title": "outbox 적체 알림 (실패 없이 쌓이기만 하는 경우)",
       "category": "서버",
       "stage": "operations",
-      "source": "",
+      "source": "md/monitoring.md",
       "body": "md/monitoring.md 4장 outbox.backlog. 전송 실패는 job.failed로 잡히지만 진행 없이 쌓이는 경우는 못 잡는다. 기준 시간은 설정값으로",
-      "status": "planned",
+      "status": "review",
       "agent": "klaod-tech_CL",
-      "result": "",
-      "updated": "2026-12-20T03:47:16.350383+00:00",
+      "result": "구현: check_outbox_backlog + 60초 확인 루프(알림 켜짐일 때만), alert_outbox_backlog_seconds 60",
+      "updated": "2026-12-20T03:53:43.093432+00:00",
       "log": [
         {
           "at": "2026-12-20T03:47:16.350383+00:00",
           "by": "klaod-tech_CL",
           "kind": "ai",
           "text": "작업 등록"
+        },
+        {
+          "at": "2026-12-20T03:53:42.430565+00:00",
+          "by": "klaod-tech_CL",
+          "kind": "ai",
+          "text": "근거 문서 연결"
+        },
+        {
+          "at": "2026-12-20T03:53:42.932371+00:00",
+          "by": "klaod-tech_CL",
+          "kind": "ai",
+          "text": "점검 중 확인: 항목별 전송 실패는 drain_once가 잡아 작업 실패로 안 올라온다. 적체 알림이 필요"
+        },
+        {
+          "at": "2026-12-20T03:53:43.093432+00:00",
+          "by": "klaod-tech_CL",
+          "kind": "ai",
+          "text": "구현: check_outbox_backlog + 60초 확인 루프(알림 켜짐일 때만), alert_outbox_backlog_seconds 60"
         }
       ],
       "priority": 3,
@@ -3610,9 +3634,44 @@
       "number": "SB-0111",
       "order": 1110,
       "priorityNote": "",
+      "evidence": "pytest 242 passed (test_outbox_backlog_alert_once_and_recovery 추가). ruff F/E9 통과",
+      "performedBy": ""
+    },
+    {
+      "id": "0c3fc20e-8a92-4735-ba91-ee9fbb56c72a",
+      "title": "환경변수로 설정을 None(보수적 처리)으로 고르는 방법",
+      "category": "서버",
+      "stage": "operations",
+      "source": "md/monitoring.md",
+      "body": "config.py: realtime_input_window_seconds 등은 None이면 02의 보수적 처리를 따르지만, 환경변수를 비우면 시험값이 된다(env_ignore_empty, 2026-12-20). 이전에는 빈 값에서 기동 실패라 None을 고를 방법이 원래 없었다. 'none' 같은 표기를 정할지 결정 필요",
+      "status": "planned",
+      "agent": "klaod-tech_CL",
+      "result": "근거 문서 연결",
+      "updated": "2026-12-20T03:53:42.602474+00:00",
+      "log": [
+        {
+          "at": "2026-12-20T03:53:32.349184+00:00",
+          "by": "klaod-tech_CL",
+          "kind": "ai",
+          "text": "작업 등록"
+        },
+        {
+          "at": "2026-12-20T03:53:42.602474+00:00",
+          "by": "klaod-tech_CL",
+          "kind": "ai",
+          "text": "근거 문서 연결"
+        }
+      ],
+      "priority": 3,
+      "size": 1,
+      "dependsOn": [],
+      "ref": "monitoring 진행 기록",
+      "number": "SB-0112",
+      "order": 1120,
+      "priorityNote": "",
       "evidence": "",
       "performedBy": ""
     }
   ],
-  "nextNumber": 112
+  "nextNumber": 113
 }

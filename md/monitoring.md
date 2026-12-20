@@ -57,7 +57,7 @@ TeamProjectBase 템플릿의 `uptime.yml`을 그대로 가져온다 (템플릿 `
 | `dependency.down` / `dependency.up` | DB·Redis 연결 실패와 회복 | `14` 5장 Liveness: 외부 장애와 프로세스 정지를 구분 |
 | `error.unhandled` | 처리되지 않은 예외 (500) | 전역 예외 처리. `AppError`로 정상 응답한 4xx는 보내지 않는다 |
 | `job.failed` | 배치·주기 작업 실패 | `app/jobs.py`, `realtime/server.py` 루프 (`14` 7장 'CronJob 실행 결과') |
-| `outbox.backlog` | 대기 항목이 있는데 진행하지 않음 | `14` 5장 '적체 지표·경고', `14` 7장 'outbox 적체'. **아직 구현하지 않음** — 전송 실패는 `job.failed`로 잡히지만, 실패 없이 쌓이기만 하는 경우는 못 잡는다 |
+| `outbox.backlog` | `alert_outbox_backlog_seconds`보다 오래 안 보낸 항목이 있음 (60초마다 확인, 알림이 켜졌을 때만 조회) | `14` 5장 '적체 지표·경고', `14` 7장 'outbox 적체'. **항목별 전송 실패는 `drain_once`가 잡아 로그만 남기므로 `job.failed`로 올라오지 않는다** — Redis가 끊겨 전송이 실패해도 이 적체 알림으로 알게 된다 |
 
 ### 규칙
 
@@ -78,6 +78,7 @@ TeamProjectBase 템플릿의 `uptime.yml`을 그대로 가져온다 (템플릿 `
 | `alert_enabled` | `false` | ConfigMap |
 | `alert_min_interval_seconds` | `3600` (시험값) | ConfigMap |
 | `alert_timeout_seconds` | `3` (시험값) | ConfigMap |
+| `alert_outbox_backlog_seconds` | `60` (시험값) | ConfigMap |
 
 ## 5. 단계와 승인받을 것
 
@@ -120,15 +121,16 @@ API 경로·응답 계약과 데이터 테이블은 바꾸지 않는다.
 |---|---|
 | 500 알림 내용 | 메서드 + **경로 틀**(`/trips/{trip_id}`) + 예외 이름. 실제 경로 값·쿼리·본문·예외 메시지는 싣지 않는다 |
 | DB·Redis 구분 | SQLAlchemy `OperationalError`(또는 연결 끊김으로 표시된 DB 오류)는 DB, `redis` 모듈의 연결·시간 초과 오류는 Redis 장애로 본다. 이 경우 500·작업 실패 알림 대신 "연결 끊김" 상태 알림 1번 |
-| 회복 판단 | 주기 작업이 성공하면 DB 회복, outbox 전송이 성공하면 Redis 회복. 처음부터 정상이면 회복 알림을 보내지 않는다. 주기 작업을 돌리지 않는 프로세스(`realtime_workers` 거짓)는 회복을 알 수 없다 |
+| 회복 판단 | 주기 작업이 성공하면 DB 회복, outbox 전송 작업이 성공하면 Redis 회복(다만 항목별 전송 실패는 작업 실패가 아니어서 Redis 끊김은 주로 적체 알림으로 드러난다). 처음부터 정상이면 회복 알림을 보내지 않는다. 주기 작업을 돌리지 않는 프로세스(`realtime_workers` 거짓)는 회복을 알 수 없다 |
 | 묶기 기준 | 오류 종류 = 경로 틀(또는 작업 이름) + 예외 이름. 간격은 프로세스 메모리에 두므로 재시작하면 새로 센다 |
 | 전송 | 별도 스레드 1개, `User-Agent: ShuttleBus-alert/1.0`, 1,900자에서 자름. 실패는 경고 로그(예외 이름만)만 남긴다 |
 | 종료 알림 | 종료 직전 남은 전송을 기다린다. 강제 종료(`kill -9`, 전원)는 보낼 수 없다 |
 
 ## 검증과 남은 사항
 
-- 서버 pytest **240개 통과** (새 시험 `tests/test_alerts.py` 11개: 꺼짐 기본값, 같은 오류 1시간 묶음과 "N번 더", 새 종류 즉시, 시작·종료, DB 끊김 1번·회복 1번, 전송 실패 무시, 500 내용에 경로 값·쿼리·본문 없음, `AppError`는 알리지 않음, 주기 작업 루프, 디스코드 요청 형태). 시험은 실제로 보내지 않고 DB도 쓰지 않는다.
+- 서버 pytest **242개 통과** (새 시험 `tests/test_alerts.py` 13개 — 아래 11개 + 적체 알림·빈 환경변수: 꺼짐 기본값, 같은 오류 1시간 묶음과 "N번 더", 새 종류 즉시, 시작·종료, DB 끊김 1번·회복 1번, 전송 실패 무시, 500 내용에 경로 값·쿼리·본문 없음, `AppError`는 알리지 않음, 주기 작업 루프, 디스코드 요청 형태). 시험은 실제로 보내지 않고 DB도 쓰지 않는다.
 - 실제 실행 확인 (2026-12-20, 로컬 PostgreSQL 16 + 가짜 웹훅 수신기): API 기동 → `smoke-test.sh` 통과 → DB를 6초 멈췄다 다시 켬 → API 종료. 수신된 알림은 정확히 4건 — 🟢 서버 시작, 🔴 DB 연결 끊김(같은 동안 작업 실패 로그 6건), 🟢 DB 연결 회복, ⚪ 서버 정상 종료.
 - `uptime.yml`은 actionlint 통과. GitHub에서 실제 예약 실행은 아직 돌리지 않았다 — 외부 주소가 생기면 켠다(3장).
 - 실제 디스코드로는 보내지 않았다. 봇(웹훅)은 사용자가 만든다.
-- 남은 일: 3단계 `14` 5·7장 반영 SB-0110(설계 문서 변경, 승인 대기), outbox 적체 알림 SB-0111.
+- 2026-12-20 점검 뒤 보완: outbox 적체 알림 구현(SB-0111, 시험 1개). `docker-compose.yml`이 API 환경변수를 하나씩 넘기는 방식이라 `ALERT_*`가 컨테이너에 전달되지 않던 것을 추가. 빈 `.env` 값(`ALERT_ENABLED=` 등)에서 기동이 실패하던 것을 `env_ignore_empty`로 수정(시험 1개) — 이 문제는 감시 이전부터 `ACCESS_TOKEN_TTL_SECONDS=`에도 있었다.
+- 남은 일: 3단계 `14` 5·7장 반영 SB-0110(설계 문서 변경, 승인 대기). 환경변수로 설정을 None으로 고르는 방법 SB-0112.

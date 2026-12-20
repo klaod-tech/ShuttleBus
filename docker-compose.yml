@@ -48,6 +48,9 @@ services:
       REDIS_URL: redis://redis:6379/0
       # 브라우저 화면의 출처. 루트 .env에 CORS_ORIGINS=http://localhost:3000 처럼 적는다
       CORS_ORIGINS: ${CORS_ORIGINS:-}
+      # 개발팀 장애 알림 (md/monitoring.md). 루트 .env에 웹훅 주소와 ALERT_ENABLED=true를 둔다. 비우면 보내지 않는다
+      ALERT_DISCORD_WEBHOOK_URL: ${ALERT_DISCORD_WEBHOOK_URL:-}
+      ALERT_ENABLED: ${ALERT_ENABLED:-false}
     ports:
       - "8000:8000"
     depends_on:

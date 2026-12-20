@@ -17,6 +17,9 @@ class Settings(BaseSettings):
         env_file=(Path(__file__).resolve().parents[2] / ".env", Path(__file__).resolve().parents[1] / ".env"),
         env_file_encoding="utf-8",
         extra="ignore",
+        # .env.example을 복사해 빈 칸을 남겨도(ACCESS_TOKEN_TTL_SECONDS=) 기동하도록 빈 값은 '설정 안 함'으로 본다.
+        # 2026-12-20 이전에는 빈 숫자·참거짓 값에서 기동이 실패했다
+        env_ignore_empty=True,
     )
 
     # 로컬 기본값은 .tools의 휴대용 PostgreSQL. Compose에서는 DATABASE_URL로 덮어쓴다.
@@ -36,7 +39,8 @@ class Settings(BaseSettings):
     refresh_after_seconds: int = 30
 
     # 02 6·12장 — 시험값 (2026-09-15 사용자 승인). 실측 후 교체.
-    # 환경변수로 비우면(None) 문서의 보수적 처리(검토 대기 보관)를 따른다
+    # None이면 문서의 보수적 처리(검토 대기 보관)를 따른다. 환경변수를 비우면 None이 아니라 아래 시험값이다
+    # (빈 값 = 설정 안 함). 환경변수로 None을 고르는 방법은 아직 없다 — SB-0112
     realtime_input_window_seconds: int | None = 120
     clock_skew_tolerance_seconds: float | None = 5.0
     pending_input_retention_hours: float | None = 24.0
@@ -91,6 +95,8 @@ class Settings(BaseSettings):
     alert_min_interval_seconds: float = 3600
     # 전송 제한 시간. 시험값 3초 — 알림이 늦어도 서비스는 기다리지 않는다
     alert_timeout_seconds: float = 3.0
+    # 이보다 오래 안 보낸 outbox 항목이 있으면 적체로 알린다. 시험값 60초 — 정상 전달 목표(NFR-01 2초)의 30배
+    alert_outbox_backlog_seconds: float = 60.0
 
     @field_validator("cors_origins", "socket_cors_origins", mode="before")
     @classmethod

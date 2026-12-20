@@ -13,10 +13,13 @@
 | 기본 감시 | GitHub Actions 예약 실행이 15분마다 `/healthz`를 확인하고 **상태가 바뀔 때만** 디스코드로 알림. 외부 주소가 생기기 전(로컬 실행 중)에는 꺼 둔다 |
 | 함께 (구현) | `app/alerts.py` — 서버 시작·종료, DB·Redis 끊김·회복, 500(경로 틀과 예외 이름만), 주기 작업 실패를 팀 대화방의 장애 알림 봇으로. 새 오류는 바로, 같은 오류 반복은 1시간에 1번. 기본은 꺼짐(`alert_enabled`), 설정 4개는 `01` 7장 |
 | 바깥 확인 (구현) | `.github/workflows/uptime.yml`·`scripts/smoke-test.sh` — 꺼진 상태로 추가 |
+| outbox 적체 알림 (SB-0111) | 60초 넘게 안 보낸 항목이 있으면 1번, 해소되면 1번. 항목별 전송 실패는 작업 실패로 올라오지 않아 Redis 끊김도 이것으로 드러난다 |
+| **빈 `.env` 값에서 기동 실패** | `.env.example`을 복사해 `ACCESS_TOKEN_TTL_SECONDS=`처럼 빈 칸을 두면 API가 뜨지 않았다(감시 전부터). 빈 값을 '설정 안 함'으로 본다(`env_ignore_empty`). 환경변수로 None을 고르는 방법은 SB-0112 |
+| compose 전달 | `docker-compose.yml`이 API 환경변수를 하나씩 넘겨 `ALERT_*`가 컨테이너에 닿지 않던 것을 추가 |
 | 나중에 | Prometheus + Grafana + 데드맨 스위치는 `14` 4단계(K8s) 또는 성능 원인을 모를 때. 외부 헬스체크 서비스는 제외 |
 | 변경 기록 | 최근 3회분 규칙대로 09-29 본문을 [보관 기록](CHANGELOG-ARCHIVE.md)으로 옮겼다 |
 
-검증: 서버 pytest 240개 통과(`test_alerts.py` 11개 추가). 로컬 실행에서 DB를 멈췄다 켜 알림 4건(시작·끊김·회복·종료)만 오는 것을 확인. `uptime.yml` actionlint 통과, GitHub 예약 실행·실제 디스코드 전송은 아직 안 함. 관리판 `work.py check` PASS. 화면 코드는 바꾸지 않아 typecheck는 돌리지 않았다.
+검증: 서버 pytest 242개 통과(`test_alerts.py` 13개 추가). 로컬 실행에서 DB를 멈췄다 켜 알림 4건(시작·끊김·회복·종료)만 오는 것을 확인. `uptime.yml` actionlint 통과, GitHub 예약 실행·실제 디스코드 전송은 아직 안 함. 관리판 `work.py check` PASS. 화면 코드는 바꾸지 않아 typecheck는 돌리지 않았다.
 
 ## 2026-10-06
 

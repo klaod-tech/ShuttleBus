@@ -187,5 +187,13 @@ def job_succeeded(job: str) -> None:
         alerter.recover("dependency:Redis", "up", "Redis 연결 회복")
 
 
+def outbox_backlog(stuck: int, oldest_seconds: float | None) -> None:
+    """outbox 적체 (`14` 5·7장). 전송 실패는 항목별로 잡혀 주기 작업 실패로 올라오지 않으므로 따로 본다."""
+    if stuck:
+        alerter.state("outbox", "stuck", f"outbox 적체: {stuck}건이 {int(oldest_seconds or 0)}초 넘게 전송되지 않음", icon="🔴")
+    else:
+        alerter.recover("outbox", "ok", "outbox 적체 해소")
+
+
 def dependency_down(target: str, where: str) -> None:
     alerter.state(f"dependency:{target}", "down", f"{target} 연결 끊김 ({where}에서 감지)", icon="🔴")

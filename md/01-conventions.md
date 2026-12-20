@@ -257,6 +257,7 @@
 | `alert_enabled` | 장애 알림을 보낼 것인가 | 기본 거짓 (로컬 개발) | `monitoring` |
 | `alert_min_interval_seconds` | 같은 오류 반복을 다시 알리기까지의 간격 | 시험값 3600 (2026-12-20) | `monitoring` |
 | `alert_timeout_seconds` | 알림 전송 제한 시간 | 시험값 3 (2026-12-20) | `monitoring` |
+| `alert_outbox_backlog_seconds` | 이보다 오래 안 보낸 outbox 항목을 적체로 알릴 것인가 | 시험값 60 (2026-12-20) | `monitoring` |
 | `cors_origins`, `socket_cors_origins` | 브라우저 출처 허용 목록. `*` 금지 | 배포 주소에 따라 | `14` |
 | `CORS_ORIGINS` | 브라우저 화면의 출처를 허용할지 | 배포 주소 확정 시 설정. 비우면 같은 출처만, `*`는 쓰지 않음 | `14` |
 | `SOCKET_CORS_ORIGINS` | Socket.IO 출처를 따로 둘지 | 비우면 `CORS_ORIGINS`를 따름 | `12` |

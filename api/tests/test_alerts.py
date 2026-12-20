@@ -175,3 +175,40 @@ def test_discord_message_shape(monkeypatch):
     body = json.loads(captured["body"])
     assert captured["url"] == WEBHOOK and captured["timeout"] == 3.0
     assert len(body["content"]) == alerts.DISCORD_LIMIT and captured["ua"].startswith("ShuttleBus")
+
+
+def test_outbox_backlog_alert_once_and_recovery(sent, db):
+    from datetime import datetime, timedelta, timezone
+
+    from app.models.realtime import OutboxEvent
+    from app.realtime.server import check_outbox_backlog
+
+    now = datetime(2026, 12, 20, 3, 0, tzinfo=timezone.utc)
+    before = check_outbox_backlog(db, now)[0]
+    fresh = OutboxEvent(event="e", room="r", payload={}, created_at=now - timedelta(seconds=5), attempts=0)
+    old = OutboxEvent(event="e", room="r", payload={}, created_at=now - timedelta(seconds=300), attempts=3)
+    db.add_all([fresh, old])
+    db.flush()
+    stuck, oldest = check_outbox_backlog(db, now)
+    assert stuck == before + 1 and oldest >= 300  # 방금 쌓인 것은 적체가 아니다
+
+    alerts.outbox_backlog(stuck, oldest)
+    alerts.outbox_backlog(stuck, oldest)
+    old.sent_at = now
+    db.flush()
+    if before == 0:
+        alerts.outbox_backlog(*check_outbox_backlog(db, now))
+    else:  # 시드에 오래된 미전송 항목이 있으면 해소를 직접 만든다
+        alerts.outbox_backlog(0, None)
+    assert len(sent) == 2 and "outbox 적체" in sent[0] and "적체 해소" in sent[1]
+
+
+def test_blank_env_values_mean_unset(monkeypatch):
+    """.env.example을 그대로 복사해 빈 칸을 남겨도 기동한다 (2026-12-20 전에는 숫자·참거짓 빈 값에서 실패)."""
+    from app.config import Settings
+
+    for name in ("ALERT_ENABLED", "ACCESS_TOKEN_TTL_SECONDS", "ALERT_DISCORD_WEBHOOK_URL", "CORS_ORIGINS"):
+        monkeypatch.setenv(name, "")
+    s = Settings(_env_file=None)
+    assert s.alert_enabled is False and s.access_token_ttl_seconds == 86400
+    assert s.alert_discord_webhook_url is None and s.cors_origins == []

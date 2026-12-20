@@ -144,6 +144,29 @@ def purge_old_records() -> tuple[int, int]:
         return sent, keys
 
 
+def check_outbox_backlog(session, now) -> tuple[int, float | None]:
+    """alert_outbox_backlog_seconds보다 오래 안 보낸 항목 수와 가장 오래된 것의 나이(초)."""
+    from sqlalchemy import func
+
+    from app.models.realtime import OutboxEvent
+
+    cutoff = now - timedelta(seconds=settings.alert_outbox_backlog_seconds)
+    count, oldest = session.execute(
+        select(func.count(), func.min(OutboxEvent.created_at)).where(
+            OutboxEvent.sent_at.is_(None), OutboxEvent.created_at < cutoff
+        )
+    ).one()
+    return count, ((now - oldest).total_seconds() if oldest else None)
+
+
+def report_outbox_backlog() -> None:
+    if not alerts.alerter.enabled():
+        return
+    with SessionLocal() as session:
+        stuck, oldest = check_outbox_backlog(session, get_now())
+    alerts.outbox_backlog(stuck, oldest)
+
+
 async def _loop(name: str, interval: float, work):
     while True:
         try:
@@ -170,6 +193,10 @@ async def _purge():
     await asyncio.to_thread(purge_old_records)
 
 
+async def _backlog():
+    await asyncio.to_thread(report_outbox_backlog)
+
+
 async def _ensure_trips():
     await asyncio.to_thread(ensure_upcoming_trips)
 
@@ -185,6 +212,8 @@ async def background_workers():
         asyncio.create_task(_loop("상태 만료 확정", settings.state_refresh_seconds, _refresh)),
         asyncio.create_task(_loop("오래된 기록 정리", 3600, _purge)),
         asyncio.create_task(_loop("회차 보충", 86400, _ensure_trips)),
+        # 알림이 꺼져 있으면 조회하지 않는다. 60초는 적체 판정 기준과 같은 자릿수
+        asyncio.create_task(_loop("outbox 적체 확인", 60, _backlog)),
     ]
     try:
         yield
