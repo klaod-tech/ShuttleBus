@@ -1,0 +1,85 @@
+# 서비스 감시: GitHub 서버에서 15분마다 우리 서버의 /health 를 확인하고,
+# 상태가 바뀔 때만(정상→장애, 장애→복구) 디스코드로 알린다. 기본은 꺼져 있다.
+#
+# 켜는 법 (Settings → Secrets and variables → Actions)
+#   Variables: UPTIME_ENABLED = true
+#              HEALTH_PATH = /healthz                  (ShuttleBus는 /healthz. 비우면 아래 기본값)
+#   Secrets:   UPTIME_URL = https://api.example.com        (/health 를 붙이지 않은 기본 주소)
+#              DISCORD_WEBHOOK_URL = https://discord.com/api/webhooks/...
+#
+# ⚠ 공개 저장소는 실행 기록(로그)도 공개된다. 그래서 주소를 Variable이 아니라 Secret에 두고,
+#   호스트 이름도 로그에서 가린다. 응답 내용은 출력하지 않는다.
+# ⚠ GitHub 서버(ubuntu-latest)에서 돌린다. self-hosted runner(우리 서버)에서 돌리면 서버와 같이 죽어서 의미가 없다.
+# ⚠ 공개 저장소에 60일 동안 커밋이 없으면 예약 실행이 자동으로 꺼진다. 방학 뒤에는 Actions 탭에서 다시 켠다.
+# 자세한 운영 규칙: md/monitoring.md 3장 (TeamProjectBase docs/08_CICD_규칙.md 7절에서 가져옴)
+name: uptime
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"   # 정각에 돌지 않고 몇 분 밀릴 수 있다
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: uptime
+  cancel-in-progress: false
+
+jobs:
+  check:
+    if: vars.UPTIME_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 주소 가리기 (공개 로그)
+        env:
+          URL: ${{ secrets.UPTIME_URL }}
+        run: |
+          [ -n "$URL" ] || { echo "❌ UPTIME_URL secret이 없습니다"; exit 1; }
+          host=$(printf '%s' "$URL" | sed -E 's#^[a-zA-Z]+://([^/:]+).*#\1#')
+          echo "::add-mask::$host"
+
+      - name: 이전 결과 확인
+        id: prev
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # 이번 실행을 뺀 직전 완료 실행의 결과 (success / failure). 처음이면 success로 본다.
+          prev=$(gh run list -R "$GITHUB_REPOSITORY" --workflow uptime.yml --status completed --limit 20 \
+                   --json databaseId,conclusion \
+                 | jq -r --arg id "$GITHUB_RUN_ID" \
+                   '[.[] | select((.databaseId|tostring) != $id) | select(.conclusion=="success" or .conclusion=="failure")][0].conclusion // "success"')
+          echo "state=$prev" >> "$GITHUB_OUTPUT"
+          echo "직전 결과: $prev"
+
+      - name: 헬스체크 (실패하면 3초 간격으로 5번까지 시도)
+        id: check
+        env:
+          URL: ${{ secrets.UPTIME_URL }}
+          TRIES: "5"
+          HEALTH_PATH: ${{ vars.HEALTH_PATH || '/healthz' }}
+        run: bash scripts/smoke-test.sh "$URL"
+
+      - name: 장애 알림 (정상 → 장애일 때만)
+        if: failure() && steps.prev.outputs.state == 'success'
+        env:
+          WEBHOOK: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          [ -n "$WEBHOOK" ] || { echo "⚠ DISCORD_WEBHOOK_URL 없음: 알림 생략"; exit 0; }
+          jq -n --arg c "🔴 **${GITHUB_REPOSITORY}** 서버 응답 없음 ($(TZ=Asia/Seoul date '+%m/%d %H:%M'))
+          실행 기록: $RUN_URL" '{content:$c}' \
+            | curl -fsS -H 'Content-Type: application/json' -d @- "$WEBHOOK" >/dev/null
+
+      - name: 복구 알림 (장애 → 정상일 때만)
+        if: success() && steps.prev.outputs.state == 'failure'
+        env:
+          WEBHOOK: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        run: |
+          [ -n "$WEBHOOK" ] || { echo "⚠ DISCORD_WEBHOOK_URL 없음: 알림 생략"; exit 0; }
+          jq -n --arg c "🟢 **${GITHUB_REPOSITORY}** 서버 복구됨 ($(TZ=Asia/Seoul date '+%m/%d %H:%M'))" '{content:$c}' \
+            | curl -fsS -H 'Content-Type: application/json' -d @- "$WEBHOOK" >/dev/null

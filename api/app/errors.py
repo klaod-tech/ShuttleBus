@@ -64,6 +64,11 @@ def install_error_handlers(app: FastAPI) -> None:
     async def _unexpected(request: Request, exc: Exception):
         # 내부 정보는 응답에 싣지 않고 로그로만 남긴다
         logging.getLogger("app").exception("처리하지 못한 오류: %s %s", request.method, request.url.path)
+        from app import alerts
+
+        # 실제 경로가 아니라 경로 틀(/trips/{trip_id})만 보낸다 — 쿼리·본문·식별값을 싣지 않기 위해
+        route = getattr(request.scope.get("route"), "path", None) or "(경로 없음)"
+        alerts.unhandled_error(request.method, route, exc)
         return envelope(500, "INTERNAL_ERROR", "일시적인 서버 오류입니다. 잠시 후 다시 시도해 주세요.", retryable=True)
 
     @app.exception_handler(StarletteHTTPException)

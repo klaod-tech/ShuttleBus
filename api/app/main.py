@@ -5,6 +5,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
+from app import alerts
 from app.api.admin import router as admin_router
 from app.api.calendar import router as calendar_router
 from app.api.collection import router as collection_router
@@ -46,7 +47,11 @@ async def lifespan(_: FastAPI):
     if settings.realtime_workers:
         set_cache(connect_from_settings(settings.redis_url))
     async with background_workers():
-        yield
+        alerts.server_started()
+        try:
+            yield
+        finally:
+            alerts.server_stopping()
 
 
 app = FastAPI(title="ShuttleBus API", version="0.1.0", default_response_class=UTF8JSONResponse, lifespan=lifespan)

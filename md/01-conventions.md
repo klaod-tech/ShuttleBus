@@ -253,6 +253,10 @@
 | `outbox_poll_seconds` | outbox 전송 주기 | 시험값 0.3 (NFR-01 2초 안) | `12` |
 | `state_refresh_seconds` | 시간 경과 상태 확정 주기 | 30 — `refresh_after_seconds`와 맞춤 | `12` |
 | `realtime_workers` | 이 프로세스가 전송·만료·보충 작업을 돌리는가 | 기본 참, 시험은 거짓 | `14` |
+| `ALERT_DISCORD_WEBHOOK_URL` | 개발팀 장애 알림을 보낼 디스코드 웹훅 | 서버 전용 비밀값. 비우면 보내지 않음 | `monitoring` |
+| `alert_enabled` | 장애 알림을 보낼 것인가 | 기본 거짓 (로컬 개발) | `monitoring` |
+| `alert_min_interval_seconds` | 같은 오류 반복을 다시 알리기까지의 간격 | 시험값 3600 (2026-12-20) | `monitoring` |
+| `alert_timeout_seconds` | 알림 전송 제한 시간 | 시험값 3 (2026-12-20) | `monitoring` |
 | `cors_origins`, `socket_cors_origins` | 브라우저 출처 허용 목록. `*` 금지 | 배포 주소에 따라 | `14` |
 | `CORS_ORIGINS` | 브라우저 화면의 출처를 허용할지 | 배포 주소 확정 시 설정. 비우면 같은 출처만, `*`는 쓰지 않음 | `14` |
 | `SOCKET_CORS_ORIGINS` | Socket.IO 출처를 따로 둘지 | 비우면 `CORS_ORIGINS`를 따름 | `12` |

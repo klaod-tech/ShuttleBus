@@ -83,6 +83,15 @@ class Settings(BaseSettings):
     # development / production. production이면 기동 시 비밀값을 검사한다
     app_env: str = "development"
 
+    # 개발팀 장애 알림 (md/monitoring.md 4장, SB-0109). 웹훅 주소는 비밀값이라 .env에만 둔다.
+    # 꺼져 있거나 웹훅이 없으면 보내지 않는다 — 로컬 개발 기본
+    alert_discord_webhook_url: str | None = None
+    alert_enabled: bool = False
+    # 같은 오류 반복을 다시 알리기까지의 간격. 시험값 3600 (2026-12-20 사용자: 10분은 과함)
+    alert_min_interval_seconds: float = 3600
+    # 전송 제한 시간. 시험값 3초 — 알림이 늦어도 서비스는 기다리지 않는다
+    alert_timeout_seconds: float = 3.0
+
     @field_validator("cors_origins", "socket_cors_origins", mode="before")
     @classmethod
     def _split_origins(cls, value):

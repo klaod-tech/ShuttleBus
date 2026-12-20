@@ -14,6 +14,7 @@ from datetime import timedelta
 import socketio
 from sqlalchemy import select
 
+from app import alerts
 from app.calendar.service import ensure_scheduled_trips
 from app.clock import get_now
 from app.config import settings
@@ -149,8 +150,11 @@ async def _loop(name: str, interval: float, work):
             await work()
         except asyncio.CancelledError:
             raise
-        except Exception:
+        except Exception as exc:
             log.exception("%s 작업 실패", name)
+            alerts.job_failed(name, exc)
+        else:
+            alerts.job_succeeded(name)
         await asyncio.sleep(interval)
 
 
